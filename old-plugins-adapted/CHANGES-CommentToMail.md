@@ -17,7 +17,7 @@
 | `lib/class.smtp.php` | 见改动 2 |
 | `Plugin.php::socket()` 自请求 | 见改动 3 |
 
-## 改动（4 处）
+## 改动（5 处）
 
 1. **`lib/class.smtp.php:565`（发信路径上必定 fatal）**：`data()` 方法里
    `while (list(, $line_out) = @each($lines_out))`，`each()` 在 PHP 8.0 已移除，
@@ -40,6 +40,17 @@
    无任何测试发信记录（异常发生在 `sendMail()` 之前）。修复：在 `testMail()` 中
    `$this->init()` 之后加一行 `$this->_email = new stdClass();`（1 行）。
    真实评论走的 `process()` 不受影响（`_email` 来自 `unserialize()` 的对象）。
+5. **`page/console.php` 控制台页布局（2026-12-03 修复）**：控制台页在 1.3.0 下
+   「缩到了左边」。根因是 1.1 时代的浮动栅格模板与 1.3.0 的 flex 栅格不兼容：
+   `.row` 在 1.3.0 是 `display:flex`，旧模板里包着表单的
+   `<div class="typecho-edit-theme">` 没有任何 `col-*` 类，作为 flex 子项按内容
+   收缩（shrink-to-fit），里面的 `col-9` 又是块级子元素（`flex:0 0 75%` 不生效，
+   只剩 `max-width:75%`），整个表单就缩成窄条贴在左边；模板编辑页同理，两列
+   （编辑区 + 文件列表）也无法并排。修复：按 1.3.0 核心 `admin/theme-editor.php`
+   的同款结构改写——去掉 `typecho-edit-theme` 包裹层，表单列与文件列表列改为
+   `.row` 的直接子项；模板编辑页把 `typecho-edit-theme` 类移到 `.row` 本身上
+   （这样 textarea 500px 高与文件列表样式仍生效），并把 `<div class="main">`
+   改为核心同款 `<main class="main">`。只改结构与 class，不改任何逻辑与文案。
 
 ## 部署时补充（非代码改动）
 
@@ -50,7 +61,7 @@
 
 ## 未改动
 
-邮件模板（`owner.html`/`guest.html`）、控制台面板（`page/console.php`/`Console.php`）、
+邮件模板（`owner.html`/`guest.html`）、`Console.php`、
 `Action.php` 的收发流程（除上面改动 4 的一行初始化外）、`parseComment()` 的异步自请求机制、配置表单。
 PHPMailer 其余代码未动（5.2.7 在 PHP 8.3 上除上述两处外无已知的致命调用；
 `each()` 全库仅此一处，`create_function`/花括号取下标均无）。
