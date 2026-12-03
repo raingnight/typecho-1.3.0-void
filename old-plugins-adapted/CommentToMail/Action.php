@@ -349,6 +349,7 @@ class CommentToMail_Action extends Typecho_Widget implements Widget_Interface_Do
 
         $this->init();
         $this->_isMailLog = true;
+        $this->_email = new stdClass();
         $email = $this->request->from('toName', 'to', 'title', 'content');
 
         $this->_email->from = $this->_cfg->user;
