@@ -423,7 +423,9 @@ Class Contents
      */
     static public function parseRuby($string)
     {
-        $reg='/\{\{(.*?):(.*?)\}\}/s';
+        // 只匹配短的 {{汉字:拼音}} 注音；排除 { } : < > $ \ ，避免误匹配
+        // LaTeX 公式里的 \frac{{...}} 和图片地址里的 https: 否则会被当成注音处理
+        $reg='/\{\{([^\{\}:<>$\\\\]{1,20}):([^\{\}<>$\\\\]{1,50})\}\}/';
         $rp='<ruby>${1}<rp>(</rp><rt>${2}</rt><rp>)</rp></ruby>';
         $new=preg_replace($reg,$rp,$string);
         return $new;
